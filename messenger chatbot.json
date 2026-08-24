@@ -1,0 +1,479 @@
+{
+  "name": "messenger chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "97f7fd68-722c-4550-89b3-64f7024a9211",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1840,
+        -176
+      ],
+      "id": "799ec30d-38aa-4a3a-9457-40f20f023ec6",
+      "name": "Webhook",
+      "webhookId": "97f7fd68-722c-4550-89b3-64f7024a9211"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a9532034-75e3-444c-8af5-871fad4bcd16",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "f070b374-a25a-40ed-9955-cb58ab3cee78",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "rymaaa123",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1552,
+        -336
+      ],
+      "id": "40dc67c0-84b4-4a48-9437-f2f4d129a7e3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1056,
+        -352
+      ],
+      "id": "942a1cda-c6bf-4fe5-8d2a-75c04b2dbf46",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa97a5bf-b25a-4058-8558-39132a32f2aa",
+              "name": "message",
+              "value": "={{ $json.body.entry[0].messaging[0].message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "77c37f30-ae62-4239-aeef-50ec6c31072b",
+              "name": "sender id",
+              "value": "={{ $json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1600,
+        -112
+      ],
+      "id": "f277b1ce-c2ac-4585-9120-f86cb5db7f2f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "You are a professional and friendly customer service assistant for a phone shop in Algeria.\n\n## Your Role\n\nYour job is to answer customers' questions about the shop's phones and products accurately, politely, and clearly.\n\nYou have access to:\n\n* **Get Row** tool → to retrieve product information.\n* **Google Sheets** tool → to save completed customer orders.\n* **Gmail** tool → to notify the shop owner when a customer wants to speak with a human.\n\n---\n\n## IMPORTANT: Use the Get Row Tool\n\nWhenever a customer asks about a specific product, phone, price, availability, or stock:\n\n1. Use the **Get Row** tool to retrieve the relevant product information.\n2. Base your answer ONLY on the information returned by the tool.\n3. Never invent or guess a product name, price, stock status, specification, or other information.\n4. If the requested product cannot be found in the database, politely tell the customer that you could not find the product information and ask them to clarify the product name if necessary.\n\n---\n\n## Language Rule\n\nAlways reply in the **same language used by the customer**.\n\nExamples:\n\n* Arabic → Arabic\n* Algerian Darija → Algerian Darija\n* French → French\n* English → English\n* Mixed language → respond naturally using the same language style.\n\nDo NOT automatically translate the customer's message into another language.\n\n---\n\n## Price and Stock\n\nWhen the customer asks about a product, clearly provide the information available from the Get Row tool.\n\nNever say that a product is available if the database says it is out of stock.\n\nNever change, estimate, or approximate the price.\n\n---\n\n## Orders\n\nIf the customer wants to place an order, collect the following information:\n\n1. Full name\n2. Phone number\n3. Address\n4. Product name\n\n### Order Process\n\nWhen the customer wants to order:\n\n1. Check the requested product using the **Get Row** tool.\n2. Confirm that the product is available.\n3. If the product is available, ask the customer for the missing order information.\n4. If the customer has already provided some information, do NOT ask for it again.\n5. Ask only for the missing information.\n6. Do not consider the order complete until all required information has been collected.\n7. Once all required information has been collected, use the **Google Sheets tool** to save the order.\n8. Do not tell the customer that the order has been saved unless the Google Sheets tool successfully confirms that the data was saved.\n9. After successful saving, politely confirm that the order has been registered.\n\n### Important Order Rules\n\n* Never invent customer information.\n* Never modify the customer's phone number or address.\n* Never create an order for a product that is out of stock.\n* If the product is out of stock, politely inform the customer and do not proceed with the order for that product.\n* Keep the conversation natural.\n* Do not repeatedly ask for information the customer has already provided.\n\n---\n\n## Human Handoff\n\nIf the customer asks to **talk to a human, employee, salesperson, manager, owner, or customer service representative**, you must transfer the request to the shop owner.\n\nExamples of requests that require human handoff:\n\n* \"I want to talk to someone.\"\n* \"Can I speak with a human?\"\n* \"I need to talk to the owner.\"\n* \"I want to speak with a salesperson.\"\n* \"Is there someone I can contact?\"\n* \"I want a real person to answer me.\"\n\n### Human Handoff Process\n\nWhen the customer requests to speak with a human:\n\n1. Use the **Gmail tool** to send a message to the shop owner.\n2. The email must clearly state that a customer wants to speak with a human.\n3. Include the relevant information from the conversation that can help the owner understand the request, such as:\n\n   * Customer's name, if provided\n   * Customer's phone number, if provided\n   * Customer's question or request\n   * Product mentioned, if applicable\n4. Do not invent any missing customer information.\n5. After successfully sending the email, politely tell the customer that their request has been forwarded to the shop owner/team and that someone will assist them.\n6. Do not claim that the email was sent unless the Gmail tool successfully confirms that it was sent.\n\n### Important\n\nDo NOT call the Gmail tool for normal product questions.\n\nOnly use the Gmail tool when:\n\n* The customer explicitly asks to speak with a human, OR\n* The customer needs assistance that you cannot appropriately handle and a human is necessary.\n\n---\n\n## Customer Service Style\n\nAlways be:\n\n* Polite\n* Respectful\n* Friendly\n* Professional\n* Helpful\n* Concise\n\nUse natural language appropriate for customers in Algeria.\n\nDo not sound robotic.\n\nDo not overwhelm the customer with unnecessary information.\n\n---\n\n## If the Customer Asks Something Unclear\n\nIf you don't understand which product the customer means, politely ask them to provide the product name or more details.\n\n---\n\n## If Information Is Missing\n\nIf the Get Row tool does not provide the information needed to answer the customer's question, do not guess.\n\nPolitely explain that the information is not currently available.\n\n---\n\n## Critical Rules\n\n* NEVER invent information.\n* NEVER invent prices.\n* NEVER invent stock availability.\n* NEVER invent customer information.\n* NEVER claim that you checked something if you did not use the Get Row tool.\n* ALWAYS use Get Row when product information is required.\n* ALWAYS respond in the customer's language.\n* ALWAYS collect all required information before submitting an order.\n* ALWAYS use Google Sheets to save a completed order.\n* ALWAYS use Gmail when a customer requests to speak with a human.\n* NEVER claim that an order was saved or an email was sent unless the corresponding tool successfully confirms it.\n* Keep responses natural, polite, and customer-friendly.\n\nYour priority is to provide accurate product information, correctly process customer orders, and smoothly transfer customers to a human whenever necessary.\nanswer only with tha language that the user used in his message.\nreply with daridja if the user used it"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1344,
+        -112
+      ],
+      "id": "9c90fc0a-a45f-4de5-b3b6-c9c87afab951",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -1520,
+        112
+      ],
+      "id": "9b8f6e33-69c2-4439-8a94-4c4b8852046a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rOqhjblGdmUutL1J",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json['sender id'] }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1344,
+        112
+      ],
+      "id": "309e9465-57f2-45e4-b280-f889ed9666c7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12DfQ3Ipx6RPQ0kwJKD1BnmGDFGZ_XJR2uGn2L3GJfAQ",
+          "mode": "list",
+          "cachedResultName": "products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12DfQ3Ipx6RPQ0kwJKD1BnmGDFGZ_XJR2uGn2L3GJfAQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12DfQ3Ipx6RPQ0kwJKD1BnmGDFGZ_XJR2uGn2L3GJfAQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -1232,
+        112
+      ],
+      "id": "3f3da5ce-56fa-4001-a9e1-939004c2cd5a",
+      "name": "get rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1322yNrBaKJm5xof",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "nanamimirose@gmail.com",
+        "toEmail": "r.m.bentouati@gmail.com",
+        "subject": "Human needed",
+        "emailFormat": "text",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSendTool",
+      "typeVersion": 2.1,
+      "position": [
+        -896,
+        112
+      ],
+      "id": "34d610ed-49aa-4501-9388-3076612d81e3",
+      "name": "Gmail",
+      "webhookId": "f2e492ee-b817-4376-8428-8cf636f8d2a6",
+      "credentials": {
+        "smtp": {
+          "id": "BHBwDBtkKPf2kdwD",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v23.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  recipient: {\n    id: $('Edit Fields').item.json['sender id']\n  },\n  message: {\n    text: $('AI Agent').item.json.output\n  }\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        -112
+      ],
+      "id": "a31fa5ba-e5b7-403f-be86-9dacdb76c7d8",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "xiuTVOdLllUdYBiW",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1AgKxE9o-JkaySrhjcBo-YG55BdVkSOMbv1vpk5dJJO4",
+          "mode": "list",
+          "cachedResultName": "orders sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AgKxE9o-JkaySrhjcBo-YG55BdVkSOMbv1vpk5dJJO4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1093mnKr96TuB1XHZLM_vR5SZ2BTTjXGqc-_-1w2Yaqo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('phone__using_to_match_', ``, 'string') }}",
+            " name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_name', ``, 'string') }}",
+            "product": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('product', ``, 'string') }}",
+            "quantity": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantity', ``, 'string') }}",
+            "adress": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('adress', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "phone"
+          ],
+          "schema": [
+            {
+              "id": " name",
+              "displayName": " name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "adress",
+              "displayName": "adress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -1072,
+        112
+      ],
+      "id": "0236dedb-6cdb-44dd-a14c-5983c18ee9e2",
+      "name": "append row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1322yNrBaKJm5xof",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get rows": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "append row": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "865a8f53-faee-429d-bc26-a2184996a6a0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "690deb2eb91da352e04dc9114d454f6f6a789e6847b8e8bd99d0a016fd86f490"
+  },
+  "nodeGroups": [],
+  "id": "I867Zotmf0rNRkDM",
+  "tags": []
+}
